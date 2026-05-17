@@ -1,9 +1,7 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useCart } from '../../context/CartContext';
-import doBoiData from '../../data/data_Doboi.json';
-import phuKienData from '../../data/data_PhuKien.json';
-import giamGiaData from '../../data/data_GiamGia.json';
+import { fetchProductById, fetchProductsByCategory } from '../../api/productsApi';
 import ProductCard from '../../components/product/ProductCard';
 
 const SanPhamChiTiet = () => {
@@ -14,32 +12,51 @@ const SanPhamChiTiet = () => {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('info');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const allProducts = [
-      ...doBoiData.products,
-      ...phuKienData.products,
-      ...giamGiaData.products
-    ];
-    // Remove duplicates from allProducts for display
-    const uniqueProducts = Array.from(new Map(allProducts.map(p => [p.name + p.id, p])).values());
-    
-    const foundProduct = uniqueProducts.find(p => p.id.toString() === id);
-    setProduct(foundProduct);
+    const loadProductDetail = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const foundProduct = await fetchProductById(id);
+        setProduct(foundProduct);
 
-    if (foundProduct) {
-      const related = uniqueProducts
-        .filter(p => p.type === foundProduct.type && p.id !== foundProduct.id)
-        .slice(0, 4);
-      setRelatedProducts(related);
-    }
+        if (foundProduct) {
+          // Load related products from the same category source
+          const categoryProducts = await fetchProductsByCategory(foundProduct.categorySource);
+          const related = categoryProducts
+            .filter(p => p.type === foundProduct.type && p.id !== foundProduct.id)
+            .slice(0, 4);
+          setRelatedProducts(related);
+        } else {
+          setError('Sản phẩm không tồn tại');
+        }
+      } catch (err) {
+        console.error('Error fetching product detail:', err);
+        setError('Không thể tải chi tiết sản phẩm. Vui lòng thử lại sau.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadProductDetail();
     window.scrollTo(0, 0);
   }, [id]);
 
-  if (!product) {
+  if (loading) {
+    return (
+      <div className="bg-primary-dark min-h-screen pt-32 text-center text-white flex flex-col items-center justify-center animate-pulse">
+        <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-xl text-gray-400 font-light italic">Đang tải chi tiết sản phẩm...</p>
+      </div>
+    );
+  }
+
+  if (error || !product) {
     return (
       <div className="bg-primary-dark min-h-screen pt-32 text-center text-white">
-        <p className="text-2xl font-black mb-4 uppercase">Sản phẩm không tồn tại</p>
+        <p className="text-2xl font-black mb-4 uppercase">{error || 'Sản phẩm không tồn tại'}</p>
         <Link to="/san-pham/all" className="text-accent hover:underline uppercase tracking-widest font-black">Khám phá sản phẩm khác</Link>
       </div>
     );

@@ -120,8 +120,7 @@ const Footer = () => {
 
       {/* 3. Bottom Bar */}
       <div className="border-t border-white/5 py-8">
-        <div className="max-w-[1400px] mx-auto px-4 xl:px-20 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-600">© 2024 Sporty. Thiết kế bởi Thang & Tru.</p>
+        <div className="max-w-[1400px] mx-auto px-4 xl:px-20 flex flex-col md:flex-row justify-end items-center gap-4">
           <div className="flex gap-6 opacity-30 grayscale hover:opacity-100 hover:grayscale-0 transition-all">
             <i className="fab fa-cc-visa text-2xl"></i>
             <i className="fab fa-cc-mastercard text-2xl"></i>

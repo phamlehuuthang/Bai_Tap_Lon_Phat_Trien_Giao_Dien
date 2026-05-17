@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ProductCard from '../../components/product/ProductCard';
-import doBoiData from '../../data/data_Doboi.json';
-import phuKienData from '../../data/data_PhuKien.json';
-import giamGiaData from '../../data/data_GiamGia.json';
+import { fetchProductsByCategory } from '../../api/productsApi';
 
 const SanPham = () => {
   const { category } = useParams();
@@ -14,17 +12,26 @@ const SanPham = () => {
   const [activeCategory, setActiveCategory] = useState('tatca');
   const [sortOption, setSortOption] = useState('newest');
   const [isFilterOpen, setIsFilterOpen] = useState({ category: true, price: true });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    let data = [];
-    if (category === 'do-boi') data = doBoiData.products;
-    else if (category === 'phu-kien') data = phuKienData.products;
-    else if (category === 'giam-gia') data = giamGiaData.products;
-    else data = [...doBoiData.products, ...phuKienData.products];
-    
-    setProducts(data);
-    setFilteredProducts(data);
-    setActiveCategory('tatca');
+    const loadProducts = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchProductsByCategory(category);
+        setProducts(data);
+        setFilteredProducts(data);
+        setActiveCategory('tatca');
+      } catch (err) {
+        console.error('Error fetching products:', err);
+        setError('Không thể tải danh sách sản phẩm. Vui lòng thử lại sau.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadProducts();
     window.scrollTo(0, 0);
   }, [category]);
 
@@ -206,24 +213,60 @@ const SanPham = () => {
               </div>
             </div>
 
-            {/* Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 animate-fadeInUp">
-              {filteredProducts.map(product => (
-                <ProductCard key={`${product.type}-${product.id}`} product={product} />
-              ))}
-            </div>
-
-            {filteredProducts.length === 0 && (
-              <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-white/10">
-                <i className="fas fa-search text-4xl text-gray-700 mb-6"></i>
-                <p className="text-xl text-gray-500 font-light italic">Không tìm thấy sản phẩm nào phù hợp với bộ lọc.</p>
+            {loading ? (
+              <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-white/5 flex flex-col items-center justify-center animate-pulse">
+                <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p className="text-xl text-gray-400 font-light italic">Đang tải sản phẩm...</p>
+              </div>
+            ) : error ? (
+              <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-red-500/20">
+                <i className="fas fa-exclamation-triangle text-4xl text-red-500 mb-6 animate-bounce"></i>
+                <p className="text-xl text-gray-400 font-light italic mb-6">{error}</p>
                 <button 
-                  onClick={() => {setActiveCategory('tatca'); setPriceRange(1000000);}}
-                  className="mt-8 text-accent font-black uppercase tracking-widest text-sm hover:underline"
+                  onClick={() => {
+                    const reload = async () => {
+                      setLoading(true);
+                      setError(null);
+                      try {
+                        const data = await fetchProductsByCategory(category);
+                        setProducts(data);
+                        setFilteredProducts(data);
+                        setActiveCategory('tatca');
+                      } catch (err) {
+                        setError('Không thể tải danh sách sản phẩm. Vui lòng thử lại sau.');
+                      } finally {
+                        setLoading(false);
+                      }
+                    };
+                    reload();
+                  }}
+                  className="bg-accent text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest text-sm hover:bg-accent/80 transition-colors"
                 >
-                  Xóa tất cả bộ lọc
+                  Thử lại
                 </button>
               </div>
+            ) : (
+              <>
+                {/* Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 animate-fadeInUp">
+                  {filteredProducts.map(product => (
+                    <ProductCard key={`${product.type}-${product.id}`} product={product} />
+                  ))}
+                </div>
+
+                {filteredProducts.length === 0 && (
+                  <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-white/10">
+                    <i className="fas fa-search text-4xl text-gray-700 mb-6"></i>
+                    <p className="text-xl text-gray-500 font-light italic">Không tìm thấy sản phẩm nào phù hợp với bộ lọc.</p>
+                    <button 
+                      onClick={() => {setActiveCategory('tatca'); setPriceRange(1000000);}}
+                      className="mt-8 text-accent font-black uppercase tracking-widest text-sm hover:underline"
+                    >
+                      Xóa tất cả bộ lọc
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </main>
 

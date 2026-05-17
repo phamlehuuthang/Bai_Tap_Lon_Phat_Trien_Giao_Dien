@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import dataDoboi from '../../data/data_Doboi.json';
-import dataPhukien from '../../data/data_PhuKien.json';
-import dataGiamgia from '../../data/data_GiamGia.json';
+import { fetchAllProducts } from '../../api/productsApi';
 
 const SearchBar = ({ placeholder = "Tìm kiếm sản phẩm...", className = "" }) => {
   const [query, setQuery] = useState('');
@@ -13,15 +11,15 @@ const SearchBar = ({ placeholder = "Tìm kiếm sản phẩm...", className = ""
   const searchRef = useRef(null);
 
   useEffect(() => {
-    // Combine all products
-    const combined = [
-      ...dataDoboi.products,
-      ...dataPhukien.products,
-      ...dataGiamgia.products
-    ];
-    // Remove duplicates by ID (if any)
-    const unique = Array.from(new Map(combined.map(p => [p.name + p.id, p])).values());
-    setAllProducts(unique);
+    const loadSearchProducts = async () => {
+      try {
+        const products = await fetchAllProducts();
+        setAllProducts(products);
+      } catch (err) {
+        console.warn('Failed to fetch search products:', err);
+      }
+    };
+    loadSearchProducts();
 
     // Handle click outside to close results
     const handleClickOutside = (e) => {
@@ -91,7 +89,7 @@ const SearchBar = ({ placeholder = "Tìm kiếm sản phẩm...", className = ""
               >
                 <div className="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0">
                   <img 
-                    src={product.image.replace('../../', '/')} 
+                    src={product.image} 
                     alt={product.name}
                     className="w-full h-full object-cover"
                   />
