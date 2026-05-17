@@ -10,7 +10,7 @@ const SanPham = () => {
   const [priceRange, setPriceRange] = useState(1000000);
   const [tempPrice, setTempPrice] = useState('1.000.000');
   const [activeCategory, setActiveCategory] = useState('tatca');
-  const [sortOption, setSortOption] = useState('newest');
+  const [sortOption, setSortOption] = useState('all');
   const [isFilterOpen, setIsFilterOpen] = useState({ category: true, price: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -205,6 +205,7 @@ const SanPham = () => {
                   onChange={(e) => setSortOption(e.target.value)}
                   className="bg-primary-dark border border-white/10 text-white px-4 py-2 rounded-xl text-xs font-bold outline-none focus:border-accent"
                 >
+                  <option value="all">Tất cả</option>
                   <option value="newest">Mới nhất</option>
                   <option value="price-asc">Giá: Thấp đến Cao</option>
                   <option value="price-desc">Giá: Cao đến Thấp</option>
