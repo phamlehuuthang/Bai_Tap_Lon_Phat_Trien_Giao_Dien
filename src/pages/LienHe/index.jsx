@@ -170,11 +170,22 @@ const LienHe = () => {
         </div>
       </div>
 
-      {/* Map Placeholder */}
-      <div className="w-full h-[400px] bg-white/5 border-t border-white/5 grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-1000 flex items-center justify-center">
-        <div className="text-center">
-          <i className="fas fa-map-marked-alt text-5xl text-accent mb-4"></i>
-          <p className="font-bold uppercase tracking-widest">Google Maps API Placeholder</p>
+      {/* Real Live Google Map */}
+      <div className="max-w-[1200px] mx-auto px-4 pb-24 -mt-8 animate-fadeInUp">
+        <div className="bg-primary/20 rounded-[40px] border border-white/5 p-4 backdrop-blur-md shadow-2xl overflow-hidden group hover:border-accent/30 transition-all duration-500">
+          <div className="h-[500px] rounded-[50px] overflow-hidden relative">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.9556165509747!2d106.67784017589886!3d10.81852505848386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317528e1f24decbf%3A0xdbfbcf5e7f3!2zMTIgTmd1eeG7hW4gVsSDbiBC4bqjbywgUGjGsOG7nW5nIDQsIEfDsiBW4bqlcCwgVGjDoG5oIHBo4buRIEjhu5MgQ2jDrSBNaW5oLCBWaWV0bmFt!5e0!3m2!1sen!2s!4v1716300000000!5m2!1sen!2s" 
+              width="100%" 
+              height="100%" 
+              style={{ border: 0 }} 
+              allowFullScreen="" 
+              loading="lazy" 
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Văn phòng Sporty"
+              className="w-full h-full grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700 ease-out"
+            ></iframe>
+          </div>
         </div>
       </div>
     </div>
