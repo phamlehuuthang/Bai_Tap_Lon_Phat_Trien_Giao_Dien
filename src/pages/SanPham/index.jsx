@@ -10,7 +10,7 @@ const SanPham = () => {
   const [priceRange, setPriceRange] = useState(1000000);
   const [tempPrice, setTempPrice] = useState('1.000.000');
   const [activeCategory, setActiveCategory] = useState('tatca');
-  const [sortOption, setSortOption] = useState('all');
+  const [sortOption, setSortOption] = useState('newest');
   const [isFilterOpen, setIsFilterOpen] = useState({ category: true, price: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -37,7 +37,7 @@ const SanPham = () => {
 
   useEffect(() => {
     let result = products;
-    
+
     // Filter by search query
     const params = new URLSearchParams(window.location.search);
     const search = params.get('search');
@@ -49,7 +49,7 @@ const SanPham = () => {
     if (activeCategory !== 'tatca') {
       result = result.filter(p => p.type === activeCategory);
     }
-    
+
     // Filter by price
     result = result.filter(p => p.price <= priceRange);
 
@@ -67,7 +67,7 @@ const SanPham = () => {
     } else if (sortOption === 'best-selling') {
       sortedResult.sort((a, b) => (b.discount ? 1 : 0) - (a.discount ? 1 : 0));
     }
-    
+
     setFilteredProducts(sortedResult);
   }, [activeCategory, priceRange, products, sortOption, window.location.search]);
 
@@ -112,7 +112,7 @@ const SanPham = () => {
 
       <div className="max-w-[1600px] mx-auto px-4 xl:px-20 py-12">
         <div className="flex flex-col xl:flex-row gap-12">
-          
+
           {/* Sidebar Filters */}
           <aside className="w-full xl:w-[300px] shrink-0">
             <div className="sticky top-24 space-y-8 animate-fadeInLeft">
@@ -121,7 +121,7 @@ const SanPham = () => {
                 <h3 className="text-xs font-black uppercase tracking-[0.2em] text-accent mb-8">Danh mục</h3>
                 <div className="space-y-4">
                   {categories.map(cat => (
-                    <button 
+                    <button
                       key={cat}
                       className={`w-full text-left py-2 px-4 rounded-xl text-sm font-bold transition-all flex justify-between items-center group ${activeCategory === cat ? 'bg-accent text-white shadow-lg' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
                       onClick={() => setActiveCategory(cat)}
@@ -139,7 +139,7 @@ const SanPham = () => {
                 <div className="space-y-6">
                   <div className="bg-primary-dark border border-white/5 p-4 rounded-2xl text-center relative group">
                     <div className="flex items-center justify-center gap-1 ml-4">
-                      <input 
+                      <input
                         type="text"
                         className="bg-transparent text-center text-lg font-black text-white outline-none border-none w-auto min-w-[50px] max-w-[150px]"
                         value={tempPrice}
@@ -154,7 +154,7 @@ const SanPham = () => {
                           const numericValue = parseInt(rawValue);
                           // Limit to 10 million for sanity
                           if (numericValue > 10000000) return;
-                          
+
                           setPriceRange(numericValue);
                           setTempPrice(new Intl.NumberFormat('vi-VN').format(numericValue));
                         }}
@@ -169,11 +169,11 @@ const SanPham = () => {
                     </div>
                     <p className="text-[10px] uppercase font-bold text-gray-500 mt-1">Giá tối đa</p>
                   </div>
-                  <input 
-                    type="range" 
-                    min="200000" 
-                    max="1000000" 
-                    step="10000" 
+                  <input
+                    type="range"
+                    min="200000"
+                    max="1000000"
+                    step="10000"
                     value={priceRange}
                     onChange={(e) => {
                       const val = parseInt(e.target.value);
@@ -200,12 +200,11 @@ const SanPham = () => {
               </p>
               <div className="flex items-center gap-4">
                 <span className="text-xs font-black uppercase tracking-widest text-gray-500">Sắp xếp:</span>
-                <select 
+                <select
                   value={sortOption}
                   onChange={(e) => setSortOption(e.target.value)}
                   className="bg-primary-dark border border-white/10 text-white px-4 py-2 rounded-xl text-xs font-bold outline-none focus:border-accent"
                 >
-                  <option value="all">Tất cả</option>
                   <option value="newest">Mới nhất</option>
                   <option value="price-asc">Giá: Thấp đến Cao</option>
                   <option value="price-desc">Giá: Cao đến Thấp</option>
@@ -223,7 +222,7 @@ const SanPham = () => {
               <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-red-500/20">
                 <i className="fas fa-exclamation-triangle text-4xl text-red-500 mb-6 animate-bounce"></i>
                 <p className="text-xl text-gray-400 font-light italic mb-6">{error}</p>
-                <button 
+                <button
                   onClick={() => {
                     const reload = async () => {
                       setLoading(true);
@@ -259,8 +258,8 @@ const SanPham = () => {
                   <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-white/10">
                     <i className="fas fa-search text-4xl text-gray-700 mb-6"></i>
                     <p className="text-xl text-gray-500 font-light italic">Không tìm thấy sản phẩm nào phù hợp với bộ lọc.</p>
-                    <button 
-                      onClick={() => {setActiveCategory('tatca'); setPriceRange(1000000);}}
+                    <button
+                      onClick={() => { setActiveCategory('tatca'); setPriceRange(1000000); }}
                       className="mt-8 text-accent font-black uppercase tracking-widest text-sm hover:underline"
                     >
                       Xóa tất cả bộ lọc
@@ -274,6 +273,67 @@ const SanPham = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+export default SanPham;
+
+{/* Page Numbers */ }
+<div className="flex items-center gap-2 bg-primary/30 border border-white/5 px-3 py-1.5 rounded-3xl backdrop-blur-md">
+  {Array.from({ length: totalPages }).map((_, index) => {
+    const pageNum = index + 1;
+    return (
+      <button
+        key={pageNum}
+        onClick={() => {
+          setCurrentPage(pageNum);
+          window.scrollTo({ top: 400, behavior: 'smooth' });
+        }}
+        className={`w-10 h-10 rounded-xl font-black text-sm transition-all duration-300 ${currentPage === pageNum ? 'bg-accent text-white shadow-[0_0_20px_rgba(231,76,60,0.5)] scale-110' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+      >
+        {pageNum}
+      </button>
+    );
+  })}
+</div>
+
+{/* Next Button */ }
+<button
+  onClick={() => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+      window.scrollTo({ top: 400, behavior: 'smooth' });
+    }
+  }}
+  disabled={currentPage === totalPages}
+  className={`w-12 h-12 rounded-2xl flex items-center justify-center border transition-all duration-300 ${currentPage === totalPages ? 'border-white/5 text-gray-600 cursor-not-allowed bg-white/2' : 'border-white/10 text-white bg-primary/30 hover:border-accent hover:text-accent shadow-lg hover:scale-105 active:scale-95 backdrop-blur-md'}`}
+>
+  <i className="fas fa-chevron-right text-sm"></i>
+</button>
+                  </div >
+                )}
+
+{
+  filteredProducts.length === 0 && (
+    <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-white/10">
+      <i className="fas fa-search text-4xl text-gray-700 mb-6"></i>
+      <p className="text-xl text-gray-500 font-light italic">Không tìm thấy sản phẩm nào phù hợp với bộ lọc.</p>
+      <button
+        onClick={() => { setActiveCategory('tatca'); setPriceRange(1000000); }}
+        className="mt-8 text-accent font-black uppercase tracking-widest text-sm hover:underline"
+      >
+        Xóa tất cả bộ lọc
+      </button>
+    </div>
+  )
+}
+              </>
+            )}
+          </main >
+
+        </div >
+      </div >
+    </div >
   );
 };
 
