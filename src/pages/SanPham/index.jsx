@@ -10,10 +10,11 @@ const SanPham = () => {
   const [priceRange, setPriceRange] = useState(1000000);
   const [tempPrice, setTempPrice] = useState('1.000.000');
   const [activeCategory, setActiveCategory] = useState('tatca');
-  const [sortOption, setSortOption] = useState('newest');
+  const [sortOption, setSortOption] = useState('all');
   const [isFilterOpen, setIsFilterOpen] = useState({ category: true, price: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -24,6 +25,7 @@ const SanPham = () => {
         setProducts(data);
         setFilteredProducts(data);
         setActiveCategory('tatca');
+        setCurrentPage(1);
       } catch (err) {
         console.error('Error fetching products:', err);
         setError('Không thể tải danh sách sản phẩm. Vui lòng thử lại sau.');
@@ -69,6 +71,7 @@ const SanPham = () => {
     }
 
     setFilteredProducts(sortedResult);
+    setCurrentPage(1);
   }, [activeCategory, priceRange, products, sortOption, window.location.search]);
 
   const typeMap = {
@@ -93,6 +96,10 @@ const SanPham = () => {
   };
 
   const info = categoryInfo[category] || categoryInfo['default'];
+
+  const ITEMS_PER_PAGE = 8;
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+  const displayedProducts = filteredProducts.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   return (
     <div className="bg-primary-dark min-h-screen pt-16">
@@ -205,6 +212,7 @@ const SanPham = () => {
                   onChange={(e) => setSortOption(e.target.value)}
                   className="bg-primary-dark border border-white/10 text-white px-4 py-2 rounded-xl text-xs font-bold outline-none focus:border-accent"
                 >
+                  <option value="all">Tất cả</option>
                   <option value="newest">Mới nhất</option>
                   <option value="price-asc">Giá: Thấp đến Cao</option>
                   <option value="price-desc">Giá: Cao đến Thấp</option>
@@ -249,10 +257,62 @@ const SanPham = () => {
               <>
                 {/* Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 animate-fadeInUp">
-                  {filteredProducts.map(product => (
+                  {displayedProducts.map(product => (
                     <ProductCard key={`${product.type}-${product.id}`} product={product} />
                   ))}
                 </div>
+
+                {/* Premium Pagination Controls */}
+                {totalPages > 1 && (
+                  <div className="flex justify-center items-center gap-3 mt-16 animate-fadeInUp">
+                    {/* Previous Button */}
+                    <button
+                      onClick={() => {
+                        if (currentPage > 1) {
+                          setCurrentPage(currentPage - 1);
+                          window.scrollTo({ top: 400, behavior: 'smooth' });
+                        }
+                      }}
+                      disabled={currentPage === 1}
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center border transition-all duration-300 ${currentPage === 1 ? 'border-white/5 text-gray-600 cursor-not-allowed bg-white/2' : 'border-white/10 text-white bg-primary/30 hover:border-accent hover:text-accent shadow-lg hover:scale-105 active:scale-95 backdrop-blur-md'}`}
+                    >
+                      <i className="fas fa-chevron-left text-sm"></i>
+                    </button>
+
+                    {/* Page Numbers */}
+                    <div className="flex items-center gap-2 bg-primary/30 border border-white/5 px-3 py-1.5 rounded-3xl backdrop-blur-md">
+                      {Array.from({ length: totalPages }).map((_, index) => {
+                        const pageNum = index + 1;
+                        return (
+                          <button
+                            key={pageNum}
+                            onClick={() => {
+                              setCurrentPage(pageNum);
+                              window.scrollTo({ top: 400, behavior: 'smooth' });
+                            }}
+                            className={`w-10 h-10 rounded-xl font-black text-sm transition-all duration-300 ${currentPage === pageNum ? 'bg-accent text-white shadow-[0_0_20px_rgba(231,76,60,0.5)] scale-110' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+                          >
+                            {pageNum}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Next Button */}
+                    <button
+                      onClick={() => {
+                        if (currentPage < totalPages) {
+                          setCurrentPage(currentPage + 1);
+                          window.scrollTo({ top: 400, behavior: 'smooth' });
+                        }
+                      }}
+                      disabled={currentPage === totalPages}
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center border transition-all duration-300 ${currentPage === totalPages ? 'border-white/5 text-gray-600 cursor-not-allowed bg-white/2' : 'border-white/10 text-white bg-primary/30 hover:border-accent hover:text-accent shadow-lg hover:scale-105 active:scale-95 backdrop-blur-md'}`}
+                    >
+                      <i className="fas fa-chevron-right text-sm"></i>
+                    </button>
+                  </div>
+                )}
 
                 {filteredProducts.length === 0 && (
                   <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-white/10">
@@ -273,67 +333,6 @@ const SanPham = () => {
         </div>
       </div>
     </div>
-  );
-};
-
-export default SanPham;
-
-{/* Page Numbers */ }
-<div className="flex items-center gap-2 bg-primary/30 border border-white/5 px-3 py-1.5 rounded-3xl backdrop-blur-md">
-  {Array.from({ length: totalPages }).map((_, index) => {
-    const pageNum = index + 1;
-    return (
-      <button
-        key={pageNum}
-        onClick={() => {
-          setCurrentPage(pageNum);
-          window.scrollTo({ top: 400, behavior: 'smooth' });
-        }}
-        className={`w-10 h-10 rounded-xl font-black text-sm transition-all duration-300 ${currentPage === pageNum ? 'bg-accent text-white shadow-[0_0_20px_rgba(231,76,60,0.5)] scale-110' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
-      >
-        {pageNum}
-      </button>
-    );
-  })}
-</div>
-
-{/* Next Button */ }
-<button
-  onClick={() => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-      window.scrollTo({ top: 400, behavior: 'smooth' });
-    }
-  }}
-  disabled={currentPage === totalPages}
-  className={`w-12 h-12 rounded-2xl flex items-center justify-center border transition-all duration-300 ${currentPage === totalPages ? 'border-white/5 text-gray-600 cursor-not-allowed bg-white/2' : 'border-white/10 text-white bg-primary/30 hover:border-accent hover:text-accent shadow-lg hover:scale-105 active:scale-95 backdrop-blur-md'}`}
->
-  <i className="fas fa-chevron-right text-sm"></i>
-</button>
-                  </div >
-                )}
-
-{
-  filteredProducts.length === 0 && (
-    <div className="text-center py-32 bg-primary/20 rounded-[50px] border border-dashed border-white/10">
-      <i className="fas fa-search text-4xl text-gray-700 mb-6"></i>
-      <p className="text-xl text-gray-500 font-light italic">Không tìm thấy sản phẩm nào phù hợp với bộ lọc.</p>
-      <button
-        onClick={() => { setActiveCategory('tatca'); setPriceRange(1000000); }}
-        className="mt-8 text-accent font-black uppercase tracking-widest text-sm hover:underline"
-      >
-        Xóa tất cả bộ lọc
-      </button>
-    </div>
-  )
-}
-              </>
-            )}
-          </main >
-
-        </div >
-      </div >
-    </div >
   );
 };
 
